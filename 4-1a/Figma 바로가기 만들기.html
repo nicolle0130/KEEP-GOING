@@ -1,0 +1,14 @@
+﻿<!doctype html><html lang="ko"><meta charset="utf-8"><title>산책일기 · Figma 바로가기 만들기</title>
+<style>body{background:#faf5e9;color:#183d32;font:16px/1.7 "Malgun Gothic";max-width:620px;margin:9vh auto;padding:24px}a{color:#176348}input,button{padding:15px;border:1px solid #aac0b9;border-radius:12px;font:inherit}input{width:90%}button{background:#185945;color:white;margin:16px 0;cursor:pointer}</style>
+<a href="산책일기 바로보기.html">산책일기 시안 열기 ↗</a>
+<h1>Figma 바로가기 만들기</h1>
+<ol><li>Figma 데스크톱에서 빈 디자인 파일을 엽니다.</li><li>Plugins → Development → Import plugin from manifest에서 이 폴더의 figma 안에 있는 manifest.json을 선택합니다.</li><li>Development에서 ‘산책일기 화면 가져오기’를 실행합니다. 세 화면은 이미지이며 버튼 연결은 편집할 수 있습니다.</li><li>공유에서 링크를 복사해 아래에 붙여 넣으세요. 내려받은 바로가기를 바탕화면의 4-1a 폴더에 저장하세요.</li></ol>
+<form><input required aria-label="Figma 링크" placeholder="https://www.figma.com/design/…"><br><button>Windows 바로가기 저장</button></form><output></output>
+<script>
+document.querySelector('form').onsubmit=e=>{
+e.preventDefault();const out=document.querySelector('output');
+try{const u=new URL(document.querySelector('input').value.trim());
+if(!/^https:\/\/(www\.)?figma\.com\/(design|file|proto)\/[a-zA-Z0-9]+(\/|\?|$)/.test(u.href))throw Error();
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['[InternetShortcut]\r\nURL='+u.href+'\r\n']));a.download='산책일기 Figma.url';a.click();out.textContent='다운로드 목록에서 산책일기 Figma.url을 확인하세요.'}
+catch{out.textContent='Figma 디자인 또는 프로토타입 링크를 확인하세요.'}}
+</script></html>

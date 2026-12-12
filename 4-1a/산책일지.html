@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산책일기</title>
+<style>
+body{margin:0;background:#f7edd9;color:#512816;font-family:system-ui,sans-serif}
+main{position:relative;width:min(96vw,420px);margin:12px auto;container-type:inline-size}
+#art{display:block;width:100%;height:auto}
+#layer{position:absolute;inset:0}
+button{cursor:pointer}
+.hit{position:absolute;border:0;background:transparent;color:transparent;font:inherit}
+.hit:focus-visible{outline:2px solid #9e402b;border-radius:8px}
+.value,.summary,.memo{position:absolute;margin:0;box-sizing:border-box;background:#fff0d5;color:#512816;font:700 4.7cqw/1.35 system-ui,sans-serif}
+.value{text-align:center}
+.memo{border:1px solid #cfaa7c;border-radius:4px;padding:1%;resize:none}
+.photo{position:absolute;overflow:hidden;pointer-events:none}
+.photo img{position:absolute;width:505%;height:auto;max-width:none;top:50%}
+#message{text-align:center}
+</style>
+<main>
+  <img id="art" width="936" height="1664" alt="산책일기">
+  <div id="layer"></div>
+</main>
+<p id="message" role="status"></p>
+<script>
+const files = [
+  "화면1_메인.png", "화면2_산책중.png", "화면3_산책완료.png"
+];
+const images = files.map(file => {
+  const image = new Image();
+  image.src = "ui/" + file;
+  image.decode().catch(() => {});
+  return image;
+});
+const art = document.querySelector("#art");
+const layer = document.querySelector("#layer");
+const message = document.querySelector("#message");
+const names = ["장군", "송군"];
+const empty = () => names.map(() => ({ poop: 0, pee: 0, note: "" }));
+
+let stage = 0;
+let dog = 0;
+let busy = false;
+let walk = empty();
+let recent = [
+  { poop: 1, pee: 2, note: "중간에 두 번 쉬었어요" },
+  { poop: 0, pee: 3, note: "잔디에서 오래 머물렀어요" }
+];
+
+try {
+  const saved = JSON.parse(localStorage.getItem("walk-diary-local"));
+  if (Array.isArray(saved) && saved.length === 2) recent = saved;
+} catch {}
+
+function add(tag, cls, x, y, w, h) {
+  const el = document.createElement(tag);
+  el.className = cls;
+  Object.assign(el.style, {
+    left: x + "%", top: y + "%", width: w + "%", height: h + "%"
+  });
+  layer.append(el);
+  return el;
+}
+
+function hit(label, x, y, w, h, action) {
+  const el = add("button", "hit", x, y, w, h);
+  el.textContent = label;
+  el.addEventListener("click", action);
+  return el;
+}
+
+function photo() {
+  const originalDog = stage === 2 ? 1 : 0;
+  if (dog === originalDog) return;
+  const placement = [
+    [8.7, 60.5, 26.8, 14.4],
+    [6.8, 63.7, 27.8, 17.6],
+    [10.6, 51.6, 26.7, 13.3]
+  ][stage];
+  const frame = add("div", "photo", ...placement);
+  frame.style.clipPath =
+    "polygon(0 6%,13% 5%,15% 14%,58% 3%,97% 0,100% 94%,19% 100%,20% 88%,14% 89%,13% 82%,8% 88%,4% 84%,2% 90%)";
+  const img = new Image();
+  img.src = images[dog === 0 ? 0 : 2].src;
+  img.alt = names[dog] + " 사진";
+  img.style.left = dog === 0 ? "-64%" : "-72%";
+  img.style.transform = dog === 0 ? "translateY(-68.7%)" : "translateY(-59%)";
+  frame.append(img);
+}
+
+function render() {
+  layer.replaceChildren();
+  const y = [34, 46, 38.3][stage];
+  names.forEach((name, i) => {
+    const tab = hit(name, 8 + i * 42, y, 42, 8, () => {
+      dog = i;
+      render();
+      layer.querySelectorAll("button")[i].focus({ preventScroll: true });
+    });
+    tab.setAttribute("aria-pressed", String(dog === i));
+  });
+  photo();
+
+  const entry = (stage === 0 ? recent : walk)[dog];
+  const counts = () => "배변 " + entry.poop + "회 · 배뇨 " + entry.pee + "회";
+
+  if (stage === 0 && (dog !== 0 || entry.poop !== 1 ||
+      entry.pee !== 2 || entry.note !== "중간에 두 번 쉬었어요")) {
+    add("p", "summary", 49, 68, 44, 4).textContent = counts();
+    const note = add("p", "summary", 19, 78, 54, 4);
+    note.style.overflow = "hidden";
+    note.style.whiteSpace = "nowrap";
+    note.style.textOverflow = "ellipsis";
+    note.textContent = entry.note || "특이사항 없음";
+  }
+
+  if (stage === 1) {
+    [["poop", "배변", 69.2], ["pee", "배뇨", 76.8]].forEach(([key, label, top]) => {
+      const value = add("output", "value", 70.7, top, 11.7, 5);
+      value.style.alignContent = "center";
+      const update = () => { value.textContent = entry[key] + "회"; };
+      update();
+      [-1, 1].forEach(delta => {
+        hit(label + (delta < 0 ? " 줄이기" : " 늘리기"),
+          delta < 0 ? 38 : 84, top - 0.4, 10, 5.8, () => {
+            entry[key] = Math.max(0, entry[key] + delta);
+            update();
+          });
+      });
+    });
+  }
+
+  if (stage === 2) {
+    add("p", "summary", 49, 56, 44, 5).textContent = counts();
+    const memo = add("textarea", "memo", 9, 73, 83, 12);
+    memo.setAttribute("aria-label", names[dog] + " 특이사항");
+    memo.placeholder = "특이사항을 입력하세요";
+    memo.maxLength = 160;
+    memo.value = entry.note;
+    memo.addEventListener("input", () => { entry.note = memo.value; });
+  }
+
+  hit(["산책 시작", "산책 종료", "기록 저장"][stage], 2, 88, 96, 11, async () => {
+    if (busy) return;
+    if (stage === 0) {
+      walk = empty();
+      message.textContent = "";
+      await show(1);
+    } else if (stage === 1) {
+      await show(2);
+    } else {
+      recent = walk.map(entry => ({ ...entry }));
+      try {
+        localStorage.setItem("walk-diary-local", JSON.stringify(recent));
+        message.textContent = "기록을 저장했어요.";
+      } catch {
+        message.textContent = "이번 화면에 기록했어요. 이 브라우저에서는 영구 저장이 제한돼요.";
+      }
+      await show(0);
+    }
+  });
+}
+
+async function show(next) {
+  busy = true;
+  try {
+    await images[next].decode();
+    art.src = images[next].src;
+    art.alt = ["산책일기 메인", "산책 중", "산책 완료"][next];
+    stage = next;
+    render();
+  } catch {
+    message.textContent =
+      "이미지를 찾을 수 없어요. 이 HTML 파일 바로 옆에 ui 폴더가 있는지 확인해 주세요.";
+  } finally {
+    busy = false;
+  }
+}
+
+show(0);
+</script>
+</html>

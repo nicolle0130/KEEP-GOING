@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산책일기 시안</title>
+<style>
+  body { margin: 0; background: #f7ecdb; color: #3d2415; font: 16px system-ui, sans-serif; }
+  main { width: min(92vw, 420px); margin: 24px auto; }
+  .screen { position: relative; }
+  img { width: 100%; height: auto; display: block; border-radius: 14px; }
+  button { cursor: pointer; font: inherit; }
+  .hotspot { position: absolute; inset: 88% 2% 1.5%; border: none; background: transparent; border-radius: 28px; }
+  .hotspot:focus-visible { outline: 4px solid #492411; outline-offset: 3px; }
+  nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  a { color: inherit; }
+  dialog { border: none; border-radius: 16px; color: #3d2415; background: #fff3dc; padding: 26px; }
+  dialog button { display: block; margin: 0 auto; }
+</style>
+<main>
+  <div class="screen">
+    <img id="art" width="936" height="1664" alt="산책일기 메인 화면" src="ui/화면1_메인.png">
+    <button id="next" class="hotspot" aria-label="산책 시작"></button>
+  </div>
+  <nav aria-label="제출 자료">
+    <a href="산책일기_제출자료.zip" download>제출 자료 ZIP</a>
+    <a href="작업로그.md">작업 로그</a>
+  </nav>
+</main>
+<dialog id="saved">
+  <p>기록을 저장했어요.</p>
+  <form method="dialog"><button>메인으로</button></form>
+</dialog>
+<script>
+  const stages = [
+    ["화면1_메인.png", "산책일기 메인 화면", "산책 시작"],
+    ["화면2_산책중.png", "산책 중 화면", "산책 종료"],
+    ["화면3_산책완료.png", "산책 완료 화면", "기록 저장"],
+  ];
+  const art = document.getElementById("art");
+  const next = document.getElementById("next");
+  const saved = document.getElementById("saved");
+  let stage = 0;
+  function showStage(index) {
+    stage = index;
+    const [file, label, action] = stages[index];
+    art.src = "ui/" + file;
+    art.alt = label;
+    next.setAttribute("aria-label", action);
+  }
+  next.addEventListener("click", () => {
+    if (stage === 2) saved.showModal();
+    else showStage(stage + 1);
+  });
+  saved.addEventListener("close", () => showStage(0));
+  for (const [file] of stages.slice(1)) new Image().src = "ui/" + file;
+</script>
+</html>

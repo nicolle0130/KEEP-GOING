@@ -1,0 +1,9 @@
+{
+  "name": "산책일기 화면 가져오기",
+  "id": "1519670134951198214",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
