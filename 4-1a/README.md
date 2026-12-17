@@ -12,7 +12,7 @@
 
 - UI는 `ui/`의 PNG 3장입니다.
 - 실제 사용한 프롬프트와 수정 내역은 [작업로그](작업로그.md)에 기록했습니다.
-- [산책일기 Figma 프로젝트 열기](https://www.figma.com/design/Xe65jU6MvBzFP30mDR6ouh)
+- [산책일기 Figma 프로토타입 열기 (로그인 없이 보기)](https://www.figma.com/proto/Xe65jU6MvBzFP30mDR6ouh/%ED%99%94%EB%A9%B4%ED%9D%90%EB%A6%84_Hotspot?node-id=2-2&starting-point-node-id=2%3A2)
 - [Figma 화면 연결 캡처](figma/화면흐름_Hotspot.jpg)에서 세 화면과 기록 저장 후 첫 화면으로 돌아가는 연결을 확인할 수 있습니다.
 - 코랩 세션 후 공식 질문지에 작성한 `코랩세션리포트.md`를 추가합니다.
 - 보너스(코드 변환): 완성한 시안 이미지를 AI로 HTML/CSS 화면으로 바꿔 본 체험판 [산책일지.html](산책일지.html)을 함께 올렸습니다. 강아지별 전환, 배변·배뇨 횟수 조절, 특이사항 입력과 기록 저장이 동작합니다.
